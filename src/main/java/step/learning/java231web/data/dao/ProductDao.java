@@ -3,13 +3,15 @@ package step.learning.java231web.data.dao;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import step.learning.java231web.data.dto.Product;
-import step.learning.java231web.data.dto.ProductVersion;
 import step.learning.java231web.services.db.IDbService;
 
 /**
@@ -26,6 +28,49 @@ public class ProductDao {
         this.dbService = dbService;
         this.logger = logger;
     }
+    
+    public Product getProductBySlug(String slug) throws SQLException {
+        String sql = "SELECT * FROM products p " +
+            "JOIN product_versions pv ON p.product_id = pv.product_id " +
+            "WHERE p.product_deleted_at IS NULL " +
+            " AND pv.product_version_deleted_at IS NULL " +
+            " AND ( p.product_id = ? OR p.product_slug = ?) " +
+            "ORDER BY pv.product_version_order";
+        try(PreparedStatement prep = dbService.getConnection().prepareStatement(sql)) {
+            prep.setString(1, slug);
+            prep.setString(2, slug);
+            try(ResultSet rs = prep.executeQuery()) {
+                if(rs.next()) {
+                    return Product.fromResultSet(rs, true);
+                }
+                else return null;
+            }
+        }
+        catch( SQLException ex ) {
+            logger.log( Level.WARNING, sql, ex );
+            throw ex;
+        }
+    }
+    
+    public List<Product> getAllProducts() throws SQLException {
+        String sql = "SELECT * FROM products p"
+                + " WHERE p.product_deleted_at IS NULL"
+                + " ORDER BY p.product_order ";
+        try(Statement statement = dbService.getConnection().createStatement();
+            ResultSet rs = statement.executeQuery(sql)   
+        ) {
+            List<Product> res = new ArrayList<>();
+            while(rs.next()) {
+                res.add( Product.fromResultSet(rs) );
+            }
+            return res;
+        }
+        catch( SQLException ex ) {
+            logger.log( Level.WARNING, sql, ex );
+            throw ex;
+        }
+    }
+        
     
     public UUID addProduct(Product product) throws SQLException {
         if(product.getId() == null) {

@@ -1,6 +1,7 @@
 package step.learning.java231web.data.models;
 
 import java.util.List;
+import step.learning.java231web.data.dto.Product;
 import step.learning.java231web.data.dto.ProductSection;
 
 /**
@@ -9,8 +10,20 @@ import step.learning.java231web.data.dto.ProductSection;
  */
 public class AdminProductViewModel {
     private List<ProductSection> productSections;
+    private List<Product> products;
     private String exceptionMessage;
     private String okMessage;
+
+    public List<Product> getProducts() {
+        return products;
+    }
+
+    public AdminProductViewModel setProducts(List<Product> products) {
+        this.products = products;
+        return this;
+    }
+    
+    
 
     public String getExceptionMessage() {
         return exceptionMessage;

@@ -30,6 +30,21 @@ public class RestResponse {
     public static RestResponse ErrorInternal(RestMeta meta, Object data) {
         return new RestResponse(RestStatus.ErrorInternal, meta, data);
     }
+    public static RestResponse Unauthorized(RestMeta meta, Object data) {
+        return new RestResponse(RestStatus.Unauthorized, meta, data);
+    }
+    public static RestResponse AlreadyReported(RestMeta meta, Object data) {
+        return new RestResponse(RestStatus.AlreadyReported, meta, data);
+    }
+    public static RestResponse Unprocessable(RestMeta meta, Object data) {
+        return new RestResponse(RestStatus.Unprocessable, meta, data);
+    }
+    public static RestResponse QueryParamMissed(RestMeta meta, Object data) {
+        return new RestResponse(RestStatus.QueryParamMissed, meta, data);
+    }
+    public static RestResponse ParameterInvalid(RestMeta meta, Object data) {
+        return new RestResponse(RestStatus.ParameterInvalid, meta, data);
+    }
 
     public RestStatus getStatus() {
         return status;

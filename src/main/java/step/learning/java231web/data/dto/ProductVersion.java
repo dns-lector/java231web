@@ -22,11 +22,13 @@ public class ProductVersion {
     private double price;
     private long stock;
     
+    private Product product;
+    
     public static ProductVersion fromResultSet(ResultSet rs) throws SQLException {
         Timestamp t = rs.getTimestamp("product_version_deleted_at");
-        return new ProductVersion()
+        ProductVersion pv = new ProductVersion()
                 .setId( UUID.fromString(rs.getString("product_version_id")) )
-                .setProductId( UUID.fromString("product_id") )
+                .setProductId( UUID.fromString( rs.getString("product_id" ) ) )
                 .setTitleAddon(rs.getString("product_version_title_addon"))
                 .setDescriptionAddon(rs.getString("product_version_description_addon"))
                 .setSlugAddon(rs.getString("product_version_slug_addon"))
@@ -35,8 +37,24 @@ public class ProductVersion {
                 .setOrderInPrice(rs.getLong("product_version_order"))
                 .setPrice(rs.getDouble("product_version_price"))
                 .setStock(rs.getLong("product_version_stock"));
+        
+        try {
+            pv.setProduct( Product.fromResultSet(rs) );
+        }
+        catch(SQLException ignored) { }
+        
+        return pv;
     }
 
+    public Product getProduct() {
+        return product;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
+    }
+
+    
     public UUID getId() {
         return id;
     }

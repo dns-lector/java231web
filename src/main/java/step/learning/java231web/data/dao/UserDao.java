@@ -77,12 +77,17 @@ public class UserDao {
     }
     
     public UserAccess authenticate(String login, String password) throws SQLException {
-        String sql = "SELECT * FROM user_accesses ua WHERE ua.login = ?";
+        String sql = "SELECT ua.*, u.`name`, u.email, u.created_at "
+                + "FROM user_accesses ua "
+                + "JOIN users u ON ua.user_id = u.id "
+                + "WHERE ua.login = ?";
         UserAccess ua = null;
         try(PreparedStatement prep = dbService.getConnection().prepareStatement(sql)) {
             prep.setString(1, login);
             try( ResultSet rs = prep.executeQuery() ){
-                ua = UserAccess.fromResultSet(rs);
+                if( rs.next() ) {
+                    ua = UserAccess.fromResultSet(rs);
+                }
             }            
         }
         catch( SQLException ex ) {
@@ -96,6 +101,23 @@ public class UserDao {
             }
         }
         return ua;
+    }
+    
+    public UserAccess authorize(String token) throws SQLException {
+        String sql = "SELECT * FROM user_accesses ua WHERE ua.id = ?";
+        try(PreparedStatement prep = dbService.getConnection().prepareStatement(sql)) {
+            prep.setString(1, token);
+            try( ResultSet rs = prep.executeQuery() ) {
+                if( rs.next() ) {
+                    return UserAccess.fromResultSet(rs);
+                }
+            }            
+        }
+        catch( SQLException ex ) {
+            logger.log( Level.WARNING, sql, ex );
+            throw ex;
+        }
+        return null;
     }
     
     public void signupUser(UserSignupFormModel formModel) throws SQLException {

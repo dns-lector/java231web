@@ -11,7 +11,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import step.learning.java231web.data.dto.Product;
 import step.learning.java231web.data.dto.ProductSection;
+import step.learning.java231web.data.dto.ProductVersion;
 import step.learning.java231web.rest.RestPagination;
 import step.learning.java231web.services.db.IDbService;
 
@@ -67,8 +69,8 @@ public class ProductSectionDao {
             logger.log(Level.WARNING, sql, ex);
             throw ex;
         }
-        // заповнюємо дані про дочірні розділи
         if(productSection != null) {
+            // заповнюємо дані про дочірні розділи
             sql = String.format( "SELECT * FROM product_sections ps "
                     + "WHERE ps.product_section_parent_id = '%s'",
                     productSection.getId()
@@ -79,6 +81,25 @@ public class ProductSectionDao {
                     productSection.getChildren()
                             .add(ProductSection.fromResultSet(rs));
                 }
+            }
+        
+            // заповнюємо дані про версії товарів
+            sql = "SELECT * FROM product_versions pv "
+                    + "WHERE pv.product_id = ? AND pv.product_version_deleted_at IS NULL "
+                    + "ORDER BY pv.product_version_order";
+            try(PreparedStatement prep = dbService.getConnection().prepareStatement(sql)) {
+                for( Product p : productSection.getProducts() ) {
+                    prep.setString( 1, p.getId().toString() );
+                    try(ResultSet rs = prep.executeQuery()) {
+                        while(rs.next()) {
+                            p.getVersions().add(ProductVersion.fromResultSet(rs));
+                        }
+                    }
+                }
+            }
+            catch( SQLException ex ) {
+                logger.log(Level.WARNING, sql, ex);
+                throw ex;
             }
         }
         return productSection;

@@ -22,7 +22,7 @@ public class ProductSection {
     private Date deletedAt;
     private long orderInPrice;
     // ~ навігаційні властивості
-    private List<Product> products;
+    private List<Product> products = new ArrayList<>();
     private List<ProductSection> children = new ArrayList<>();
     
     public static ProductSection fromResultSet(ResultSet rs, boolean isIcludeProducts) throws SQLException {

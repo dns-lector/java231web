@@ -77,7 +77,8 @@ public class AdminServlet extends HttpServlet {
         try {
             req.setAttribute("viewModel", 
                     new AdminProductViewModel()
-                    .setProductSections(productSectionDao.getSections())
+                    .setProductSections( productSectionDao.getSections() )
+                    .setProducts( productDao.getAllProducts() )
             );
         }
         catch(SQLException ignore) { }
@@ -91,6 +92,7 @@ public class AdminServlet extends HttpServlet {
             req.setAttribute("viewModel", 
                     new AdminProductViewModel()
                     .setProductSections(productSectionDao.getSections())
+                    .setProducts( productDao.getAllProducts() )
             );
         }
         catch(SQLException ignore) { }
@@ -102,23 +104,71 @@ public class AdminServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("servlet", "admin");   
         String pathInfo = req.getPathInfo();
-        if(pathInfo == null || "/".equals(pathInfo)) {
+        if(null == pathInfo) {
             homeView(req, resp);
         }
-        else if("/product".equals(pathInfo)) {            
-            // обробляємо дані форми, що передається
-            processProductForm(req, resp);
-        }
-        else if("/section".equals(pathInfo)) {            
-            processSectionForm(req, resp);
+        else switch (pathInfo) {
+            case "/" -> homeView(req, resp);
+            case "/product" -> processProductForm(req, resp);
+            case "/product-version" -> processProductVersionForm(req, resp);
+            case "/section" -> processSectionForm(req, resp);
+            default -> {
+            }
         }
     }
     
+    private void processProductVersionForm(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+       IFormParseResult form;
+       AdminProductViewModel viewModel = new AdminProductViewModel();
+       try {
+           viewModel
+                .setProductSections(productSectionDao.getSections())
+                .setProducts( productDao.getAllProducts() );
+           
+           form = formParseService.parse(req);
+           /*
+           Д.З. Реалізувати валідацію даних
+           форми додавання нової версії товару
+           з відображенням помилок на сторінці форми.
+           */
+            String filename = storageService.save(
+                    form.getFiles().get("product-version-image")
+            );
+            Map<String,String> fields = form.getFields();
+            ProductVersion productVersion = new ProductVersion()
+                    .setTitleAddon(
+                            fields.get("product-version-title"))
+                    .setDescriptionAddon(
+                            fields.get("product-version-description"))
+                    .setSlugAddon(
+                            fields.get("product-version-slug"))
+                    .setOrderInPrice(
+                            Long.parseLong(fields.get("product-version-order")))
+                    .setPrice(
+                            Double.parseDouble(fields.get("product-version-price")))
+                    .setStock(
+                            Long.parseLong(fields.get("product-version-stock")))
+                    .setProductId(
+                            UUID.fromString(fields.get("product-id")))
+                    .setImageUrl(filename);
+            UUID productVersionId = productVersionDao.addProductVersion(productVersion);
+            viewModel.setOkMessage("New IDs: " + productVersionId);
+       }
+       catch(IOException | SQLException | FormParseException ex) {
+           viewModel.setExceptionMessage(ex.getMessage());
+       }
+       req.setAttribute("viewModel", viewModel);
+       req.setAttribute("pathInfo", "product");
+       req.getRequestDispatcher("../index.jsp").forward(req, resp);
+    }
+
     private void processProductForm(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
        IFormParseResult form;
        AdminProductViewModel viewModel = new AdminProductViewModel();
        try {
-           viewModel.setProductSections(productSectionDao.getSections());
+           viewModel
+                .setProductSections(productSectionDao.getSections())
+                .setProducts( productDao.getAllProducts() );
            form = formParseService.parse(req);
            /*
            Д.З. Реалізувати валідацію даних
@@ -158,7 +208,9 @@ public class AdminServlet extends HttpServlet {
        IFormParseResult form;
        AdminProductViewModel viewModel = new AdminProductViewModel();
        try {
-           viewModel.setProductSections(productSectionDao.getSections());
+           viewModel
+                .setProductSections(productSectionDao.getSections())
+                .setProducts( productDao.getAllProducts() );
            form = formParseService.parse(req);
            /*
            Д.З. Реалізувати валідацію даних

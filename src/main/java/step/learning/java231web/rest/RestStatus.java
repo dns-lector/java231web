@@ -18,14 +18,20 @@ public class RestStatus {
         this.message = message;
     }
     
-    public static final RestStatus Ok = new RestStatus(true, 200, "OK");
-    public static final RestStatus BadRequest = new RestStatus(false, 400, "Bad Request");
-    public static final RestStatus NotFound = new RestStatus(false, 404, "Not Found");
-    public static final RestStatus ErrorInternal = new RestStatus(false, 500, "Internal Server Error");
+    public static final RestStatus Ok               = new RestStatus(true,  200, "OK");
+    public static final RestStatus AlreadyReported  = new RestStatus(true,  208, "Already Reported");
+    
+    public static final RestStatus BadRequest       = new RestStatus(false, 400, "Bad Request");
+    public static final RestStatus Unauthorized     = new RestStatus(false, 401, "Unauthorized");
+    public static final RestStatus NotFound         = new RestStatus(false, 404, "Not Found");
+    public static final RestStatus Unprocessable    = new RestStatus(false, 422, "Unprocessable Content");
+    
+    public static final RestStatus ErrorInternal    = new RestStatus(false, 500, "Internal Server Error");
     // ----- NON STANDARD ---------
-    public static final RestStatus HeaderRequired = new RestStatus(false, 440, "Header Required");
-    public static final RestStatus HeaderMalformed = new RestStatus(false, 441, "Header Malformed");
-    public static final RestStatus QueryParameterRequired = new RestStatus(false, 442, "Query Parameter Required");
+    public static final RestStatus HeaderRequired   = new RestStatus(false, 440, "Header Required");
+    public static final RestStatus HeaderMalformed  = new RestStatus(false, 441, "Header Malformed");
+    public static final RestStatus QueryParamMissed = new RestStatus(false, 442, "Missing Required Query Parameter");
+    public static final RestStatus ParameterInvalid = new RestStatus(false, 443, "Invalid Parameter Value");
 
     public boolean isOk() {
         return isOk;

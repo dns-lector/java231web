@@ -12,11 +12,11 @@ import java.sql.SQLException;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import step.learning.java231web.data.dao.UserDao;
 import step.learning.java231web.data.dto.UserAccess;
 import step.learning.java231web.data.models.UserSignupFormModel;
+import step.learning.java231web.data.models.UserTypeModel;
 import step.learning.java231web.rest.RestMeta;
 import step.learning.java231web.rest.RestPagination;
 import step.learning.java231web.rest.RestResponse;
@@ -70,6 +70,7 @@ public class UserServlet extends HttpServlet {
         catch (SQLException ex) {
             restResponse = RestResponse.ErrorInternal( meta, null );
         }
+        resp.setContentType("application/json");
         resp.getWriter().print( gson.toJson(restResponse) );
     }
     
@@ -167,7 +168,17 @@ public class UserServlet extends HttpServlet {
             resp.getWriter().print( "Credentials rejected" );
             return;
         }
-        resp.getWriter().print( ua.getId().toString() );
+        UserTypeModel utm = new UserTypeModel()
+                .setAddress("Default Address")
+                .setDob( ua.getUser().getCreatedAt().toString() )
+                .setEmail( ua.getUser().getEmail() )
+                .setImageUrl( StorageServlet.getPathPrefix(req) + "no-photo.png")
+                .setLogin( ua.getLogin( ))
+                .setName( ua.getUser().getName() )
+                .setToken( ua.getId().toString() );
+        
+        resp.setContentType("application/json");
+        resp.getWriter().print( gson.toJson( utm ) );
     }
 }
 /*

@@ -3,6 +3,7 @@ package step.learning.java231web.data.dao;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
@@ -24,6 +25,25 @@ public class ProductVersionDao {
     public ProductVersionDao(IDbService dbService, Logger logger) {
         this.dbService = dbService;
         this.logger = logger;
+    }
+    
+    public ProductVersion getById(String pvid) throws SQLException  {
+        String sql = "SELECT * FROM product_versions pv "
+                + "JOIN products p ON pv.product_id = p.product_id "
+                + "WHERE pv.product_version_id = ?" ;
+        try( PreparedStatement prep = dbService.getConnection().prepareStatement(sql)) {
+            prep.setString(1, pvid);
+            try( ResultSet rs = prep.executeQuery() ) {
+                if( rs.next() ) {
+                    return ProductVersion.fromResultSet(rs);
+                }
+                else return null ;
+            }
+        }
+        catch( SQLException ex ) {
+            logger.log( Level.WARNING, sql, ex );
+            throw ex;
+        }
     }
     
     public UUID addProductVersion(ProductVersion productVersion) throws SQLException {

@@ -1,3 +1,4 @@
+<%@page import="step.learning.java231web.data.dto.Product"%>
 <%@page import="step.learning.java231web.data.dto.ProductSection"%>
 <%@page import="step.learning.java231web.data.models.AdminProductViewModel"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
@@ -14,7 +15,7 @@
         <tr>
             <td>
                 <h2>Product</h2>
-                <form method="post" enctype="multipart/form-data">
+                <form action="product" method="post" enctype="multipart/form-data">
                     <label>Виберіть товарну групу:
                         <select name="product-section-id">
                             <% for(ProductSection ps : viewModel.getProductSections()) { %>
@@ -49,11 +50,11 @@
             <td></td>
             <td>
                 <h2>Product Version</h2>
-                <form method="post" enctype="multipart/form-data">
+                <form action="product-version" method="post" enctype="multipart/form-data">
                     <label>Виберіть товар:
                         <select name="product-id">
-                            <% for(ProductSection ps : viewModel.getProductSections()) { %>
-                            <option value="<%= ps.getId() %>" ><%= ps.getTitle() %></option>
+                            <% for(Product p : viewModel.getProducts()) { %>
+                            <option value="<%= p.getId() %>" ><%= p.getTitle() %></option>
                             <% } %>
                         </select>
                     </label><br/>

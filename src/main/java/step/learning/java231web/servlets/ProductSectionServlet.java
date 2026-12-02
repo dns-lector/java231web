@@ -48,6 +48,7 @@ public class ProductSectionServlet extends HttpServlet {
     @Override
     protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         meta.setServerTime( System.currentTimeMillis() );
+        resp.setContentType("application/json");
         super.service(req, resp);
     }    
 

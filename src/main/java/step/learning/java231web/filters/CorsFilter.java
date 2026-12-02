@@ -25,17 +25,19 @@ public class CorsFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) sr;
         HttpServletResponse resp = (HttpServletResponse) sr1;
         
-        chain.doFilter(sr, sr1);
-        
         resp.setHeader("Access-Control-Allow-Origin", "*");
-        String reqMethod = req.getHeader("access-control-request-method");
-        if(reqMethod != null) {
-            resp.setHeader("Access-Control-Allow-Methods", reqMethod);
+        
+        if(req.getMethod().equals("OPTIONS")) {        
+            String reqMethod = req.getHeader("access-control-request-method");
+            if(reqMethod != null) {
+                resp.setHeader("Access-Control-Allow-Methods", reqMethod);
+            }
+            String reqHeaders = req.getHeader("access-control-request-headers");
+            if(reqHeaders != null) {
+                resp.setHeader("Access-Control-Allow-Headers", reqHeaders);
+            }
         }
-        String reqHeaders = req.getHeader("access-control-request-headers");
-        if(reqHeaders != null) {
-            resp.setHeader("Access-Control-Allow-Headers", reqHeaders);
-        }
+        else chain.doFilter(sr, sr1);
     }
     
 }

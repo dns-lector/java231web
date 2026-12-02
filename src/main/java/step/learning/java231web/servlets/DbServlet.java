@@ -12,6 +12,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import step.learning.java231web.data.dao.CartDao;
 import step.learning.java231web.data.dao.ProductDao;
 import step.learning.java231web.data.dao.ProductSectionDao;
 import step.learning.java231web.data.dao.ProductVersionDao;
@@ -29,14 +30,16 @@ public class DbServlet extends HttpServlet{
     private final ProductSectionDao productSectionDao;
     private final ProductDao productDao;
     private final ProductVersionDao productVersionDao; 
+    private final CartDao cartDao;
 
     @Inject
-    public DbServlet(IDbService dbService,ProductVersionDao productVersionDao,ProductDao productDao, UserDao userDao, step.learning.java231web.data.dao.ProductSectionDao productSectionDao) {
+    public DbServlet(IDbService dbService, ProductVersionDao productVersionDao, ProductDao productDao, UserDao userDao, step.learning.java231web.data.dao.ProductSectionDao productSectionDao, step.learning.java231web.data.dao.CartDao cartDao) {
         this.dbService = dbService;
         this.userDao = userDao;
         this.productSectionDao = productSectionDao;
         this.productDao = productDao;
         this.productVersionDao = productVersionDao;
+        this.cartDao = cartDao;
     }
     
     @Override
@@ -63,6 +66,8 @@ public class DbServlet extends HttpServlet{
                 attr += "<br/> product: Create Tables OK ";
                 productVersionDao.createTable();
                 attr += "<br/> productVersion: Create Tables OK ";
+                cartDao.createTable();
+                attr += "<br/> cartDao: Create Tables OK ";
                 
                 productSectionDao.seedData();
                 attr += ", Seed Data OK";          

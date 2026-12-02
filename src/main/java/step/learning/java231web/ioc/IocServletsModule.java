@@ -24,8 +24,11 @@ public class IocServletsModule extends ServletModule {
         serve("/about"    ).with( AboutServlet.class   );
         serve("/admin"    ).with( AdminServlet.class   );
         serve("/admin/*"  ).with( AdminServlet.class   );        
+        serve("/cart"     ).with( CartServlet.class    );        
+        serve("/cart/*"   ).with( CartServlet.class    );        
         serve("/db"       ).with( DbServlet.class      );
         serve("/gson"     ).with( GsonServlet.class    );
+        serve("/product/*").with( ProductServlet.class );
         serve("/section"  ).with( ProductSectionServlet.class );
         serve("/section/*").with( ProductSectionServlet.class );
         serve("/user"     ).with( UserServlet.class    );
